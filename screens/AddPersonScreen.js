@@ -20,6 +20,7 @@ import AvatarField from "../components/AvatarField";
 import FieldError from "../components/FieldError";
 import SelectField from "../components/SelectField";
 import { validateName, validatePhone } from "../utils/validation";
+import { MIMO_PHONE_MESSAGE, toWhatsAppNumber } from "../utils/mimos";
 
 const AddPersonScreen = ({ navigation, route }) => {
   const paperTheme = usePaperTheme();
@@ -57,7 +58,9 @@ const AddPersonScreen = ({ navigation, route }) => {
   const handleSave = async () => {
     const nextErrors = {
       name: validateName(name),
-      phone: validatePhone(phone),
+      phone:
+        validatePhone(phone) ||
+        (whatsappEnabled && !toWhatsAppNumber(phone) ? MIMO_PHONE_MESSAGE : ""),
     };
     setErrors(nextErrors);
     setFormError("");
@@ -160,14 +163,17 @@ const AddPersonScreen = ({ navigation, route }) => {
             <View style={styles.checkboxSection}>
               <Checkbox
                 status={whatsappEnabled ? "checked" : "unchecked"}
-                onPress={() => setWhatsappEnabled(!whatsappEnabled)}
+                onPress={() => {
+                  setWhatsappEnabled(!whatsappEnabled);
+                  setErrors((prev) => ({ ...prev, phone: "" }));
+                }}
               />
               <Text
                 variant="bodyMedium"
                 style={styles.checkboxLabel}
                 onPress={() => setWhatsappEnabled(!whatsappEnabled)}
               >
-                Enviar sus recordatorios por WhatsApp
+                Quiero enviarle mimos por WhatsApp
               </Text>
             </View>
 

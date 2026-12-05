@@ -9,6 +9,11 @@ import ProgressCelebration from "./components/ProgressCelebration";
 import { BurstProvider } from "./components/BurstProvider";
 import { ToastProvider } from "./components/ToastProvider";
 import MoodAmbience from "./components/MoodAmbience";
+import ErrorBoundary from "./components/ErrorBoundary";
+import { AnimationsProvider } from "./context/AnimationsContext";
+import { installGlobalErrorLogger } from "./utils/errorLog";
+
+installGlobalErrorLogger();
 
 const AppContent = () => {
   const { theme } = useTheme();
@@ -28,12 +33,16 @@ const AppContent = () => {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <AuthProvider>
-        <UserProvider>
-          <AppContent />
-        </UserProvider>
-      </AuthProvider>
-    </ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
+        <AuthProvider>
+          <UserProvider>
+            <AnimationsProvider>
+              <AppContent />
+            </AnimationsProvider>
+          </UserProvider>
+        </AuthProvider>
+      </ThemeProvider>
+    </ErrorBoundary>
   );
 }

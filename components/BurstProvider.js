@@ -18,6 +18,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useTheme as usePaperTheme } from "react-native-paper";
 import { burstLength, makeParticles } from "../utils/particles";
+import { useAnimations } from "../context/AnimationsContext";
 
 // Confetti, hearts and emojis that burst out of a tap. They are drawn on one
 // transparent layer over the whole app (so no card clips them and they never
@@ -29,7 +30,7 @@ import { burstLength, makeParticles } from "../utils/particles";
 // `fire(preset, where, options)`: `where` is a press event or { x, y } in
 // screen coordinates (rain ignores it and falls from the top); `options` can
 // carry `emojis`, `colors` and `count`. Nothing happens when the system asks
-// to reduce motion.
+// to reduce motion or the person turned animations off in Settings.
 
 const BurstContext = createContext(() => {});
 
@@ -102,6 +103,7 @@ const Piece = ({ spec }) => {
 export const BurstProvider = ({ children }) => {
   const paperTheme = usePaperTheme();
   const reduceMotion = useReducedMotion();
+  const { effects } = useAnimations().animations;
   const { width, height } = useWindowDimensions();
   const [bursts, setBursts] = useState([]);
   const layer = useRef(null);
@@ -127,7 +129,7 @@ export const BurstProvider = ({ children }) => {
 
   const fire = useCallback(
     (preset, where, options = {}) => {
-      if (reduceMotion) return;
+      if (reduceMotion || !effects) return;
       lastId.current += 1;
       const id = lastId.current;
       const particles = makeParticles(preset, {
@@ -161,7 +163,7 @@ export const BurstProvider = ({ children }) => {
         add(0, 0);
       }
     },
-    [reduceMotion, width, height, palette],
+    [reduceMotion, effects, width, height, palette],
   );
 
   return (

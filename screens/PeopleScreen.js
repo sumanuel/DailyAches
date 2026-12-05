@@ -1,5 +1,5 @@
 import React, { useMemo, useEffect } from "react";
-import { StyleSheet, View } from "react-native";
+import { Linking, StyleSheet, View } from "react-native";
 import { FAB, useTheme as usePaperTheme } from "react-native-paper";
 import ActionMenu from "../components/ActionMenu";
 import { useBurst } from "../components/BurstProvider";
@@ -14,6 +14,12 @@ import LoadStatusNotice from "../components/LoadStatusNotice";
 import { confirmAction, showMessage } from "../utils/confirm";
 import { countRecordsFor, describeRecordCount } from "../utils/recordFilters";
 import { rankPeopleByRecords } from "../utils/peopleRanking";
+import {
+  MIMO_PHONE_MESSAGE,
+  buildMimoMessage,
+  buildWhatsAppUrl,
+  canSendMimos,
+} from "../utils/mimos";
 
 const keyExtractor = (person) => String(person.id);
 
@@ -76,6 +82,30 @@ const PeopleScreen = ({ navigation }) => {
     [user.people, user.records],
   );
 
+  // Opens WhatsApp with a message about today's latest pain, if there is one.
+  const sendMimos = async (person) => {
+    const today = new Date().toDateString();
+    const latest = (user.records || []).find(
+      (record) =>
+        record.personId === person.id &&
+        new Date(record.createdAt).toDateString() === today,
+    );
+    const url = buildWhatsAppUrl(
+      person.phone,
+      buildMimoMessage(person.name, latest?.pain),
+    );
+    if (!url) {
+      showMessage("Falta el código de país", MIMO_PHONE_MESSAGE);
+      return;
+    }
+    try {
+      await Linking.openURL(url);
+      fire("hearts");
+    } catch {
+      showMessage("No se pudo abrir WhatsApp", "Revisa que esté instalado.");
+    }
+  };
+
   const renderPerson = (p) => {
     const recordCount = countRecordsFor(user.records, { personId: p.id });
     const detail = [p.relationship, describeRecordCount(recordCount)]
@@ -93,6 +123,9 @@ const PeopleScreen = ({ navigation }) => {
           <ActionMenu
             title={p.name}
             actions={[
+              ...(canSendMimos(p)
+                ? [{ label: "Enviar mimos", icon: "whatsapp", onPress: () => sendMimos(p) }]
+                : []),
               { label: "Editar", icon: "square-edit-outline", onPress: () => openEdit(p) },
               {
                 label: "Eliminar",

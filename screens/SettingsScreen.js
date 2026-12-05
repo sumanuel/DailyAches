@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { View, StyleSheet, Platform } from "react-native";
+import { View, StyleSheet, Platform, Share } from "react-native";
 import {
   Button,
   Text,
@@ -12,6 +12,9 @@ import { useTheme } from "../context/ThemeContext";
 import AppScreen from "../components/AppScreen";
 import HeroPanel from "../components/HeroPanel";
 import FieldError from "../components/FieldError";
+import { useAnimations } from "../context/AnimationsContext";
+import { showMessage } from "../utils/confirm";
+import { clearErrorLog, formatLog, getErrorLog } from "../utils/errorLog";
 import {
   clearCredentials,
   getSavedEmail,
@@ -33,6 +36,31 @@ import {
 const SettingsScreen = () => {
   const { isDarkMode, toggleTheme } = useTheme();
   const paperTheme = usePaperTheme();
+  const { animations, setAnimations } = useAnimations();
+  const [errors, setErrorEntries] = useState([]);
+
+  useEffect(() => {
+    let active = true;
+    getErrorLog().then((list) => {
+      if (active) setErrorEntries(list);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const shareErrors = async () => {
+    try {
+      await Share.share({ message: formatLog(errors) });
+    } catch {
+      showMessage("No se pudo compartir", "Inténtalo de nuevo en un momento.");
+    }
+  };
+
+  const clearErrors = async () => {
+    await clearErrorLog();
+    setErrorEntries([]);
+  };
   const reminderSupported = isReminderSupported();
   const [reminder, setReminder] = useState(DEFAULT_REMINDER);
   const [showPicker, setShowPicker] = useState(false);
@@ -150,6 +178,40 @@ const SettingsScreen = () => {
         </Card.Content>
       </Card>
 
+      <Card
+        style={[styles.card, { backgroundColor: paperTheme.colors.surface }]}
+      >
+        <Card.Content>
+          <View style={styles.settingItem}>
+            <View style={styles.settingCopy}>
+              <Text variant="titleMedium">Animaciones</Text>
+              <Text style={{ color: paperTheme.colors.onSurfaceVariant }}>
+                Confeti, corazones y caritas al tocar, guardar o eliminar.
+              </Text>
+            </View>
+            <Switch
+              value={animations.effects}
+              onValueChange={(effects) => setAnimations({ ...animations, effects })}
+              accessibilityLabel="Animaciones"
+            />
+          </View>
+          <View style={styles.settingItem}>
+            <View style={styles.settingCopy}>
+              <Text variant="titleMedium">Reacciones del día</Text>
+              <Text style={{ color: paperTheme.colors.onSurfaceVariant }}>
+                Cada tanto, la pantalla reacciona a cómo va el día.
+              </Text>
+            </View>
+            <Switch
+              value={animations.effects && animations.ambient}
+              disabled={!animations.effects}
+              onValueChange={(ambient) => setAnimations({ ...animations, ambient })}
+              accessibilityLabel="Reacciones del día"
+            />
+          </View>
+        </Card.Content>
+      </Card>
+
       {biometricSupported ? (
         <Card
           style={[styles.card, { backgroundColor: paperTheme.colors.surface }]}
@@ -187,6 +249,32 @@ const SettingsScreen = () => {
                 con huella la próxima vez» al iniciar sesión.
               </Text>
             )}
+          </Card.Content>
+        </Card>
+      ) : null}
+
+      {errors.length > 0 ? (
+        <Card
+          style={[styles.card, { backgroundColor: paperTheme.colors.surface }]}
+        >
+          <Card.Content>
+            <Text variant="titleMedium">Registro de fallos</Text>
+            <Text
+              style={[
+                styles.biometricText,
+                { color: paperTheme.colors.onSurfaceVariant },
+              ]}
+            >
+              Hay {errors.length} fallo{errors.length === 1 ? "" : "s"} anotado
+              {errors.length === 1 ? "" : "s"} en este teléfono. No se envía a
+              ningún sitio: compártelo si quieres que lo revisen.
+            </Text>
+            <Button mode="outlined" icon="share-variant-outline" onPress={shareErrors} style={styles.timeButton}>
+              Compartir informe
+            </Button>
+            <Button mode="text" onPress={clearErrors}>
+              Borrar registro
+            </Button>
           </Card.Content>
         </Card>
       ) : null}

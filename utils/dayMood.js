@@ -37,9 +37,9 @@ export const getAmbientBurst = (todayCount, peopleCount) => {
 };
 
 // The first appearance comes soon after opening the app; the next ones every
-// two minutes, give or take a fifth so they do not feel like a clock.
+// ten minutes, give or take a fifth so they do not feel like a clock.
 export const FIRST_AMBIENT_DELAY_MS = 25000;
-export const AMBIENT_EVERY_MS = 120000;
+export const AMBIENT_EVERY_MS = 600000;
 
 export const nextAmbientDelay = (random = Math.random) =>
   Math.round(AMBIENT_EVERY_MS * (0.8 + 0.4 * random()));

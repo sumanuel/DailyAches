@@ -4,6 +4,38 @@ Creado: 2026-10-22. Es una propuesta: las fases 0 a 2 salen del estado verificad
 
 Convención: `[ ]` pendiente, `[x]` hecho. Esfuerzo: S (horas), M (1-2 días), L (varios días).
 
+## Plan vigente (2026-12-05)
+
+Lo demás de este documento es el historial de lo ya hecho. Se trabaja en este orden.
+
+### Fase 1: Estabilizar
+- [x] La casilla de WhatsApp, que no hacía nada, ahora habilita «Enviar mimos» en el menú de la persona: abre WhatsApp (`wa.me`) con un mensaje ya escrito sobre su dolor de hoy; exige el número con código de país (2026-12-05, `utils/mimos.js`). Probado en web sin abrir WhatsApp; falta en el móvil.
+- [x] En Ajustes, «Animaciones» y «Reacciones del día»; la reacción periódica pasa de cada 2 a cada 10 minutos (2026-12-05).
+- [x] Pantalla «A la app le dio un achaque» con «Intentar de nuevo» y registro de fallos en el teléfono, compartible desde Ajustes (2026-12-05). No se envía a ningún servicio: para ver fallos sin que el usuario los comparta haría falta uno externo (por ejemplo Sentry).
+- [x] Límite de login en la API: 5 fallos por correo y dirección, 50 por dirección, en 15 minutos; responde 429 (2026-12-05). Vive en memoria y usa la dirección directa: detrás de un proxy hay que configurar las cabeceras antes de publicar.
+
+### Fase 2: Robustez
+- [ ] Registrar sin conexión y enviar después (cola local).
+- [ ] Pruebas automáticas al subir (CI) y pruebas de pantallas.
+- [ ] Prueba en un móvil real: huella, cámara y galería, animaciones, modo oscuro, recordatorios y exportar.
+
+### Fase 3: Funciones
+- [ ] Parte médico semanal: tarjeta con imagen para compartir (diagnóstico absurdo, achaque estrella, podio).
+- [ ] «¿Qué lo alivió?» (siesta, pastilla, comida, mimos) y sus estadísticas.
+- [ ] Seguimiento: preguntar «¿sigue el dolor?» y guardar cuánto duró.
+- [ ] Podio del mes en lugar del histórico.
+
+### Fase 4: Visual
+- [ ] Mascota propia con estados de ánimo en lugar de emojis (falta decidir quién la dibuja).
+- [ ] Inicio más corto para llegar antes a la libreta de hoy.
+- [ ] El mismo estilo de cabecera en todas las pantallas.
+
+### Pendiente de datos del dueño
+- Recuperar contraseña por correo: proveedor y dominio.
+- Publicar: cuentas de las tiendas, política de privacidad y URL real de la API.
+
+---
+
 ## Preguntas abiertas (definen el alcance)
 
 - [ ] ¿La app es personal o se publicará en tiendas?

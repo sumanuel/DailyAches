@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { AppState } from "react-native";
 import { useUser } from "../context/UserContext";
 import { useBurst } from "./BurstProvider";
+import { useAnimations } from "../context/AnimationsContext";
 import {
   FIRST_AMBIENT_DELAY_MS,
   getAmbientBurst,
@@ -16,12 +17,14 @@ import {
 const MoodAmbience = () => {
   const { isAuthenticated, user, getTodayRecords, remoteStatus } = useUser();
   const fire = useBurst();
+  const { ambient } = useAnimations().animations;
   const latest = useRef({});
   const fireRef = useRef(fire);
 
   useEffect(() => {
     latest.current = {
       ready:
+        ambient &&
         isAuthenticated &&
         remoteStatus.records.loaded &&
         remoteStatus.people.loaded,
