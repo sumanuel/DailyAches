@@ -52,7 +52,7 @@ describe("getAmbientBurst", () => {
 });
 
 describe("nextAmbientDelay", () => {
-  it("stays within a fifth of two minutes", () => {
+  it("stays within a fifth of ten minutes", () => {
     expect(nextAmbientDelay(() => 0)).toBe(AMBIENT_EVERY_MS * 0.8);
     expect(nextAmbientDelay(() => 1)).toBe(AMBIENT_EVERY_MS * 1.2);
     expect(nextAmbientDelay(() => 0.5)).toBe(AMBIENT_EVERY_MS);

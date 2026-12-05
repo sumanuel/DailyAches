@@ -11,6 +11,7 @@ const BY_MESSAGE = [
   ["pain_level must be between 1 and 10", "La intensidad debe estar entre 1 y 10."],
   // account and session
   ["invalid credentials", "El correo o la contraseña no son correctos."],
+  ["too many attempts", "Demasiados intentos. Espera unos minutos y vuelve a probar."],
   ["current password is incorrect", "La contraseña actual no es correcta."],
   ["password is incorrect", "La contraseña no es correcta."],
   ["new password must be different", "La nueva contraseña debe ser distinta de la actual."],
