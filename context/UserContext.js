@@ -4,6 +4,7 @@ import React, {
   useState,
   useEffect,
   useCallback,
+  useMemo,
   useRef,
 } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -12,6 +13,8 @@ import { useAuth } from "./AuthContext";
 import { UNKNOWN_ERROR } from "../utils/apiErrors";
 import { toDateInput } from "../utils/validation";
 import useRemoteData from "./useRemoteData";
+import useOfflineQueue from "./useOfflineQueue";
+import { isRetryable, mergePending, saveQueue } from "../utils/offlineQueue";
 import {
   levels,
   getDefaultAchievements,
@@ -32,6 +35,8 @@ import { applyServerProgress, pendingManualAchievements } from "../utils/serverP
 
 // Progress saved before it was kept per user lived under this single key.
 const LEGACY_STORAGE_KEY = getUserStorageKey(null);
+// Who was signed in last, to show their saved data when starting offline.
+const LAST_ACCOUNT_KEY = "lastUserId";
 
 const UserContext = createContext();
 
@@ -52,6 +57,7 @@ export const UserProvider = ({ children }) => {
   const [user, setUser] = useState(getInitialUser);
   const [hydrated, setHydrated] = useState(false);
   const wasAuthenticated = useRef(false);
+  const [accountId, setAccountId] = useState(null);
   // Where this session's progress is saved: one key per user, so a second
   // account on the same device does not inherit the first one's points.
   const storageKeyRef = useRef(LEGACY_STORAGE_KEY);
@@ -251,18 +257,59 @@ export const UserProvider = ({ children }) => {
     }
   };
 
+  // Set below, once the queue exists: saving a record may need to queue it.
+  const enqueueRef = useRef(null);
+
   const {
     loadPeopleFromAPI,
     loadPainTypesFromAPI,
     loadRecordsFromAPI,
     ...remoteActions
-  } = useRemoteData({ user, setUser, saveUserData, incrementRecords, applyProgress });
+  } = useRemoteData({
+    user,
+    setUser,
+    saveUserData,
+    incrementRecords,
+    applyProgress,
+    enqueueRef,
+  });
+
+  // After pending records are accepted: fetch them and show the new progress.
+  const onQueueSent = useCallback(
+    async (progress) => {
+      await loadRecordsFromAPI();
+      if (progress) applyProgress(progress, { celebrate: true });
+    },
+    [loadRecordsFromAPI, applyProgress],
+  );
+
+  const offline = useOfflineQueue({ accountId, onSent: onQueueSent });
+  useEffect(() => {
+    enqueueRef.current = offline.enqueue;
+  }, [offline.enqueue]);
+
+  // What the screens see: the records of the server plus the ones waiting.
+  const visibleUser = useMemo(
+    () =>
+      offline.queue.length === 0
+        ? user
+        : { ...user, records: mergePending(user.records, offline.queue) },
+    [user, offline.queue],
+  );
+
+  // A record still waiting is only on this phone: it is removed right away.
+  const scheduleDeleteRecord = (record) =>
+    record.pending
+      ? offline.removePending(record.clientId)
+      : remoteActions.scheduleDeleteRecord(record);
 
   const loadUserProfile = useCallback(async () => {
     try {
       const response = await AuthService.getCurrentUser();
       if (response.success && response.user) {
         // Load local data and merge with API user data
+        setAccountId(String(response.user.id));
+        AsyncStorage.setItem(LAST_ACCOUNT_KEY, String(response.user.id)).catch(() => {});
         const localData = await loadUserData(response.user.id);
         setUser((prevUser) => ({
           ...prevUser,
@@ -281,6 +328,18 @@ export const UserProvider = ({ children }) => {
         // server cannot answer; its own progress then replaces it.
         await loadRecordsFromAPI({ reconcile: true });
         await loadProgressFromAPI(localData?.achievements);
+      } else if (isRetryable(response)) {
+        // Started without connection: show what this phone saved for the
+        // last account, and let the screens offer to retry.
+        const lastId = await AsyncStorage.getItem(LAST_ACCOUNT_KEY);
+        if (!lastId) return;
+        setAccountId(lastId);
+        await loadUserData(lastId);
+        await Promise.all([
+          loadPeopleFromAPI(),
+          loadPainTypesFromAPI(),
+          loadRecordsFromAPI(),
+        ]);
       }
     } catch (error) {
       console.error("Error loading user profile:", error);
@@ -305,6 +364,7 @@ export const UserProvider = ({ children }) => {
       } else if (wasAuthenticated.current) {
         wasAuthenticated.current = false;
         storageKeyRef.current = LEGACY_STORAGE_KEY;
+        setAccountId(null);
         setUser(getInitialUser());
       } else {
         await loadUserData();
@@ -330,11 +390,11 @@ export const UserProvider = ({ children }) => {
 
   const getTodayRecords = useCallback(() => {
     const today = new Date();
-    return user.records.filter((r) => {
+    return visibleUser.records.filter((r) => {
       const d = new Date(r.createdAt);
       return isSameDay(d, today);
     });
-  }, [user.records]);
+  }, [visibleUser.records]);
 
   // Also forgets this account's data on the device: nothing of it should stay
   // behind once the account no longer exists.
@@ -345,6 +405,8 @@ export const UserProvider = ({ children }) => {
       AsyncStorage.removeItem(storageKey).catch((error) =>
         console.error("Error clearing user data:", error),
       );
+      if (accountId) saveQueue(accountId, []).catch(() => {});
+      AsyncStorage.removeItem(LAST_ACCOUNT_KEY).catch(() => {});
     }
     return result;
   };
@@ -352,7 +414,7 @@ export const UserProvider = ({ children }) => {
   return (
     <UserContext.Provider
       value={{
-        user,
+        user: visibleUser,
         isAuthenticated: auth.isAuthenticated,
         authLoading: auth.authLoading || !hydrated,
         login: auth.login,
@@ -365,6 +427,8 @@ export const UserProvider = ({ children }) => {
         unlockAchievement,
         updateProfile,
         ...remoteActions,
+        scheduleDeleteRecord,
+        flushNotice: offline.flushNotice,
         loadPeopleFromAPI,
         loadPainTypesFromAPI,
         loadRecordsFromAPI,

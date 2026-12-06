@@ -123,9 +123,12 @@ class AuthService {
     const token = await this.getAuthToken();
     if (!token) return false;
 
-    // Verify token by calling /me endpoint
+    // Verify token by calling /me endpoint. Without an answer (no connection,
+    // server down) the session is kept: only the API refusing it ends it.
     const response = await this.getCurrentUser();
-    return response.success;
+    if (response.success) return true;
+    const { status } = response;
+    return !status || status >= 500 || status === 429;
   }
 
   // Token management (will be integrated with AsyncStorage)

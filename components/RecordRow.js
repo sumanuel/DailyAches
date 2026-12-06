@@ -19,7 +19,8 @@ const RecordRow = ({
 }) => {
   const paperTheme = usePaperTheme();
   const actions = [
-    onEdit && { label: "Editar", icon: "square-edit-outline", onPress: onEdit },
+    // A record not sent yet can be deleted but not edited.
+    onEdit && !record.pending && { label: "Editar", icon: "square-edit-outline", onPress: onEdit },
     onShare && { label: "Compartir", icon: "share-variant-outline", onPress: onShare },
     onDelete && { label: "Eliminar", icon: "delete-outline", onPress: onDelete, destructive: true },
   ].filter(Boolean);
@@ -52,6 +53,11 @@ const RecordRow = ({
             </Text>
           ) : null}
         </View>
+        {record.pending ? (
+          <Text style={[styles.pending, { color: paperTheme.colors.primary }]}>
+            Pendiente de enviar
+          </Text>
+        ) : null}
         {record.notes ? (
           <Text
             numberOfLines={2}
@@ -75,6 +81,7 @@ const styles = StyleSheet.create({
   metaRow: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   meta: { fontSize: 13 },
   level: { fontWeight: "800" },
+  pending: { fontSize: 12, fontWeight: "800" },
   notes: { fontSize: 13, lineHeight: 18, marginTop: 2 },
 });
 

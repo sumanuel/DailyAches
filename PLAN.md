@@ -15,8 +15,8 @@ Lo demás de este documento es el historial de lo ya hecho. Se trabaja en este o
 - [x] Límite de login en la API: 5 fallos por correo y dirección, 50 por dirección, en 15 minutos; responde 429 (2026-12-05). Vive en memoria y usa la dirección directa: detrás de un proxy hay que configurar las cabeceras antes de publicar.
 
 ### Fase 2: Robustez
-- [ ] Registrar sin conexión y enviar después (cola local).
-- [ ] Pruebas automáticas al subir (CI) y pruebas de pantallas.
+- [x] Registrar sin conexión y enviar después (cola local, 2026-12-05). Solo crear: editar y borrar lo ya enviado necesita conexión. Abrir la app sin conexión ya no manda al login. Probado en web apagando la API; falta en el móvil. La API necesita la migración 005.
+- [ ] Pruebas automáticas al subir (CI) y pruebas de pantallas. Las de pantallas (`__tests__/screens.test.js`) y los flujos `.github/workflows/ci.yml` de la app y la API están escritos (2026-12-05); falta verlos correr en GitHub al subir.
 - [ ] Prueba en un móvil real: huella, cámara y galería, animaciones, modo oscuro, recordatorios y exportar.
 
 ### Fase 3: Funciones
