@@ -7,6 +7,7 @@ import RecordsService from "../utils/recordsService";
 import { mapPerson, mapPainType, mapRecord } from "../utils/apiMappers";
 import { UNKNOWN_ERROR } from "../utils/apiErrors";
 import { insertRecordSorted } from "../utils/recordFilters";
+import { isRetryable, makeQueueItem, newClientId } from "../utils/offlineQueue";
 import {
   failLoad,
   finishLoad,
@@ -25,6 +26,7 @@ export default function useRemoteData({
   saveUserData,
   incrementRecords,
   applyProgress,
+  enqueueRef,
 }) {
   const [remoteStatus, setRemoteStatus] = useState(initialRemoteStatus);
   // Record hidden from the lists while its delete can still be undone.
@@ -341,8 +343,14 @@ export default function useRemoteData({
   };
 
   const createRecordAPI = async (recordData) => {
+    // The id travels with every try, so a retry cannot duplicate the record.
+    const item = makeQueueItem(recordData, {
+      clientId: newClientId(),
+      personName: user.people.find((p) => p.id === String(recordData.person_id))?.name,
+      pain: user.painTypes.find((p) => p.id === String(recordData.pain_type_id))?.name,
+    });
     try {
-      const response = await RecordsService.createRecord(recordData);
+      const response = await RecordsService.createRecord(item.data);
       if (response.success) {
         // Reload records from API to get updated data
         await loadRecordsFromAPI();
@@ -353,10 +361,13 @@ export default function useRemoteData({
         else incrementRecords(10);
         return { success: true, record: response.record };
       }
-      return response;
+      if (!isRetryable(response)) return response;
+      // No connection: keep it on the phone and send it later.
+      await enqueueRef.current(item);
+      return { success: true, queued: true };
     } catch (error) {
       console.error("Error creating record:", error);
-      return { success: false, error: error.message };
+      return failure(null);
     }
   };
 

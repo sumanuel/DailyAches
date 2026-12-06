@@ -147,10 +147,12 @@ const RecordPainScreen = ({ navigation, route }) => {
       // message confirms what was saved. A new record also gets the progress
       // banner; an edit has no points.
       fire("emoji", event, { emojis: getPainLevelEmojis(painLevel), count: 16 });
-      toast(
-        isEdit ? "Registro actualizado" : "Registro guardado",
-        `${selectedPainType.name} de ${personName} · intensidad ${painLevel}`,
-      );
+      const summary = `${selectedPainType.name} de ${personName} · intensidad ${painLevel}`;
+      if (result.queued) {
+        toast("Guardado sin conexión", `${summary}. Se enviará solo.`);
+      } else {
+        toast(isEdit ? "Registro actualizado" : "Registro guardado", summary);
+      }
       navigation.goBack();
     } catch (error) {
       Alert.alert(

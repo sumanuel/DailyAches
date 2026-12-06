@@ -9,6 +9,7 @@ import ProgressCelebration from "./components/ProgressCelebration";
 import { BurstProvider } from "./components/BurstProvider";
 import { ToastProvider } from "./components/ToastProvider";
 import MoodAmbience from "./components/MoodAmbience";
+import OfflineNotice from "./components/OfflineNotice";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { AnimationsProvider } from "./context/AnimationsContext";
 import { installGlobalErrorLogger } from "./utils/errorLog";
@@ -25,6 +26,7 @@ const AppContent = () => {
           <UndoDeleteSnackbar />
           <ProgressCelebration />
           <MoodAmbience />
+          <OfflineNotice />
         </ToastProvider>
       </BurstProvider>
     </PaperProvider>
