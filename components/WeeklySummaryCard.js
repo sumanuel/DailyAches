@@ -15,7 +15,7 @@ import {
 } from "../utils/periodStats";
 
 // "Tu semana" on the home screen: this week against the previous one.
-const WeeklySummaryCard = ({ records, onSeeStats, onShare }) => {
+const WeeklySummaryCard = ({ records, onSeeStats, onShare, onSeeAwards }) => {
   const paperTheme = usePaperTheme();
   const { range, summary, comparison } = useMemo(
     () => getWeeklyHighlights(records),
@@ -101,9 +101,14 @@ const WeeklySummaryCard = ({ records, onSeeStats, onShare }) => {
           </Text>
         ) : null}
 
-        <Button mode="text" onPress={onSeeStats} style={styles.link}>
-          Ver estadísticas
-        </Button>
+        <View style={styles.links}>
+          <Button mode="contained-tonal" icon="trophy-outline" onPress={onSeeAwards}>
+            Premios del Ay
+          </Button>
+          <Button mode="text" onPress={onSeeStats}>
+            Ver estadísticas
+          </Button>
+        </View>
       </Card.Content>
     </Card>
   );
@@ -122,7 +127,7 @@ const styles = StyleSheet.create({
   factLabel: { fontSize: 11, fontWeight: "700" },
   factValue: { fontWeight: "800" },
   note: { fontSize: 12 },
-  link: { alignSelf: "flex-start" },
+  links: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 8 },
 });
 
 export default WeeklySummaryCard;

@@ -2,6 +2,7 @@ import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { PaperProvider } from "react-native-paper";
 import AppTextField from "../components/AppTextField";
+import AwardsCard from "../components/AwardsCard";
 import ErrorBoundary from "../components/ErrorBoundary";
 import PersonRow from "../components/PersonRow";
 import RecordRow from "../components/RecordRow";
@@ -139,6 +140,23 @@ describe("password help", () => {
     expect(screen.getByText("Aún no podemos enviarte un correo")).toBeTruthy();
     await fireEvent.press(screen.getByText("Volver al inicio de sesión"));
     expect(goBack).toHaveBeenCalled();
+  });
+});
+
+describe("awards card", () => {
+  it("lists each prize with its winner", async () => {
+    await show(
+      <AwardsCard
+        rangeLabel="09 – 15 nov 2026"
+        awards={[
+          { id: "golden", emoji: "🏆", title: "Quejido de oro", winner: "Ana", reason: "Mucho." },
+        ]}
+      />,
+    );
+    expect(screen.getByText("Premios del Ay")).toBeTruthy();
+    expect(screen.getByText("09 – 15 nov 2026")).toBeTruthy();
+    expect(screen.getByText("Quejido de oro")).toBeTruthy();
+    expect(screen.getByText("Ana")).toBeTruthy();
   });
 });
 

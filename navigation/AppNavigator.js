@@ -9,6 +9,7 @@ import RegisterScreen from "../screens/RegisterScreen";
 import ForgotPasswordScreen from "../screens/ForgotPasswordScreen";
 
 import HomeScreen from "../screens/HomeScreen";
+import AwardsScreen from "../screens/AwardsScreen";
 import PeopleScreen from "../screens/PeopleScreen";
 import RecordPainScreen from "../screens/RecordPainScreen";
 import HistoryPeopleScreen from "../screens/HistoryPeopleScreen";
@@ -83,6 +84,11 @@ const HomeStackNavigator = () => {
         name="HomeMain"
         component={HomeScreen}
         options={{ title: "Inicio" }}
+      />
+      <Stack.Screen
+        name="Awards"
+        component={AwardsScreen}
+        options={{ title: "Premios del Ay" }}
       />
       <Stack.Screen
         name="RecordPain"
