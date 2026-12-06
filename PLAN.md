@@ -16,7 +16,7 @@ Lo demás de este documento es el historial de lo ya hecho. Se trabaja en este o
 
 ### Fase 2: Robustez
 - [x] Registrar sin conexión y enviar después (cola local, 2026-12-05). Solo crear: editar y borrar lo ya enviado necesita conexión. Abrir la app sin conexión ya no manda al login. Probado en web apagando la API; falta en el móvil. La API necesita la migración 005.
-- [ ] Pruebas automáticas al subir (CI) y pruebas de pantallas. Las de pantallas (`__tests__/screens.test.js`) y los flujos `.github/workflows/ci.yml` de la app y la API están escritos (2026-12-05); falta verlos correr en GitHub al subir.
+- [x] Pruebas automáticas al subir (CI) y pruebas de pantallas (2026-12-05): `__tests__/screens.test.js` y `.github/workflows/ci.yml` en la app y la API; primera ejecución en GitHub correcta en ambas.
 - [ ] Prueba en un móvil real: huella, cámara y galería, animaciones, modo oscuro, recordatorios y exportar.
 
 ### Fase 3: Funciones
