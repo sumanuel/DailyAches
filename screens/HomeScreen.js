@@ -399,6 +399,7 @@ const HomeScreen = () => {
           records={user.records}
           onSeeStats={() => navigation.navigate("Más", { screen: "Insights" })}
           onShare={handleShareWeek}
+          onSeeAwards={() => navigation.navigate("Awards")}
         />
       ) : null}
 

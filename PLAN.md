@@ -20,7 +20,7 @@ Lo demás de este documento es el historial de lo ya hecho. Se trabaja en este o
 - [ ] Prueba en un móvil real: huella, cámara y galería, animaciones, modo oscuro, recordatorios y exportar.
 
 ### Fase 3: Funciones
-- [ ] Parte médico semanal: tarjeta con imagen para compartir (diagnóstico absurdo, achaque estrella, podio).
+- [x] «Premios del Ay»: gala semanal de chiste (quejido de oro, actuación dramática, achaque estrella y revelación, disco rayado, lamento nocturno, premio a la resistencia) que se comparte como imagen (2026-12-05). Se abre desde «Tu semana». Probado en web, donde se comparte como texto; falta compartir la imagen en el móvil.
 - [ ] «¿Qué lo alivió?» (siesta, pastilla, comida, mimos) y sus estadísticas.
 - [ ] Seguimiento: preguntar «¿sigue el dolor?» y guardar cuánto duró.
 - [ ] Podio del mes en lugar del histórico.
